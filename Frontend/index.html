@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>App Full-Stack con Astra DB</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    input { display: block; width: 100%; margin: 8px 0; padding: 8px; font-size: 16px; }
+    button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; font-size: 16px; }
+    button:hover { background: #45a049; }
+    #lista { margin-top: 30px; }
+    .usuario { background: #f0f0f0; padding: 10px; margin: 8px 0; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Registro de Usuarios</h1>
+
+  <input type="text" id="nombre" placeholder="Nombre">
+  <input type="email" id="email" placeholder="Email">
+  <button onclick="crearUsuario()">Registrar Usuario</button>
+  <button onclick="cargarUsuarios()" style="background:#2196F3; margin-top:10px;">Ver Usuarios</button>
+
+  <div id="lista"></div>
+
+  <script>
+    const API = "http://localhost:5000";
+
+    async function crearUsuario() {
+      const name = document.getElementById("nombre").value;
+      const email = document.getElementById("email").value;
+
+      if (!name || !email) {
+        alert("Por favor llena todos los campos");
+        return;
+      }
+
+      const res = await fetch(`${API}/users`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email })
+      });
+
+      const data = await res.json();
+      alert(data.mensaje);
+      document.getElementById("nombre").value = "";
+      document.getElementById("email").value = "";
+      cargarUsuarios();
+    }
+
+    async function cargarUsuarios() {
+      const res = await fetch(`${API}/users`);
+      const usuarios = await res.json();
+
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "<h2>Usuarios registrados:</h2>";
+
+      if (usuarios.length === 0) {
+        lista.innerHTML += "<p>No hay usuarios aún.</p>";
+        return;
+      }
+
+      usuarios.forEach(u => {
+        lista.innerHTML += `
+          <div class="usuario">
+            <strong>${u.name}</strong> — ${u.email}
+          </div>`;
+      });
+    }
+    cargarUsuarios();
+  </script>
+</body>
+</html>
